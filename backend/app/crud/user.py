@@ -1,3 +1,4 @@
+from app.core.security import hash_password
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,11 +18,21 @@ def list_users(db: Session, skip: int = 0, limit: int = 50) -> list[User]:
     return list(db.scalars(select(User).order_by(User.id).offset(skip).limit(limit)))
 
 
-def create_user(db: Session, data: UserCreate) -> User:
-    user = User(name=data.name, email=data.email)
+def create_user(
+    db: Session,
+    data,
+    password: str | None = None,
+) -> User:
+    user = User(
+        name=data.name,
+        email=str(data.email),
+        password_hash=hash_password(password) if password else None,
+    )
+
     db.add(user)
     db.commit()
     db.refresh(user)
+
     return user
 
 

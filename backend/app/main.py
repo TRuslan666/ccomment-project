@@ -5,16 +5,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.core.config import settings
-from app.db.init_db import init_db
+from app.db.session import create_tables
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()  
+    create_tables()
     yield
 
 
-app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app = FastAPI(
+    title=settings.app_name,
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,

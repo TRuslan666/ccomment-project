@@ -1,17 +1,44 @@
 import type { User } from '@/entities/user'
-import { delay } from '@/shared/lib/delay'
+import { apiRequest } from '@/shared/api/client'
+import { tokenStorage, type Tokens } from '@/shared/api/tokenStorage'
 import type { LoginFormValues } from '../model/types'
 
-const FAKE_LATENCY_MS = 700
+interface LoginResponse extends Tokens {
+  token_type: string
+}
 
-export const DEMO_ACCOUNT = { email: 'demo@example.com', password: 'demo123' } as const
-
-export type LoginResult = { ok: true; user: User } | { ok: false; reason: 'invalid_credentials' }
+export type LoginResult =
+  | { ok: true; user: User }
+  | { ok: false; reason: 'invalid_credentials' | 'server_error' }
 
 export async function login({ email, password }: LoginFormValues): Promise<LoginResult> {
-  await delay(FAKE_LATENCY_MS)
-  if (email.trim().toLowerCase() === DEMO_ACCOUNT.email && password === DEMO_ACCOUNT.password) {
-    return { ok: true, user: { id: 1, name: 'Демо-пользователь', email: DEMO_ACCOUNT.email } }
+  try {
+    const tokens = await apiRequest<LoginResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    })
+
+    tokenStorage.saveTokens(tokens)
+
+    const user = await apiRequest<User>('/auth/me', {
+      headers: {
+        Authorization: `Bearer ${tokens.access_token}`,
+      },
+    })
+
+    return { ok: true, user }
+  } catch (error) {
+    tokenStorage.clearTokens()
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'status' in error &&
+      error.status === 401
+    ) {
+      return { ok: false, reason: 'invalid_credentials' }
+    }
+
+    return { ok: false, reason: 'server_error' }
   }
-  return { ok: false, reason: 'invalid_credentials' }
 }

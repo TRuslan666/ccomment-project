@@ -9,6 +9,7 @@ import type { ClassificationResult as ClassificationResultData } from '@/entitie
 import { ROUTES } from '@/shared/config/routes'
 import { useClassifyComment } from '../model/useClassifyComment'
 import { ClassificationResult } from './ClassificationResult'
+import { saveClassification } from '../api/saveClassification'
 
 const { TextArea } = Input
 const { Text } = Typography
@@ -48,11 +49,22 @@ export function ClassifyCommentForm() {
     reset()
   }
 
-  const handleSave = (result: ClassificationResultData) => {
+const handleSave = async (result: ClassificationResultData) => {
+  try {
+    await saveClassification(result)
+
     addItem(result)
     setSavedResult(result)
+
     message.success('Результат сохранён в историю')
+  } catch (error) {
+    message.error(
+      error instanceof Error
+        ? error.message
+        : 'Не удалось сохранить результат',
+    )
   }
+}
 
   // Ctrl+Enter (или Cmd+Enter) отправляет форму, обычный Enter — перенос строки
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -115,9 +127,12 @@ export function ClassifyCommentForm() {
                 <Link to={ROUTES.history}>Открыть историю</Link>
               </>
             ) : (
-              <Button icon={<SaveOutlined />} onClick={() => handleSave(state.result)}>
-                Сохранить в историю
-              </Button>
+                <Button
+                  icon={<SaveOutlined />}
+                  onClick={() => handleSave(state.result)}
+                >
+                  Сохранить в историю
+                </Button>
             )}
           </Space>
         </>

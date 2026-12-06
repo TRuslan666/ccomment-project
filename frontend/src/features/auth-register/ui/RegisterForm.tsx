@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { Alert, App, Button, Form, Input, Typography } from 'antd'
+import { Alert, App, Button, Form, Input } from 'antd'
 import type { Rule } from 'antd/es/form'
 import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { normalizeEmail, userFormRules } from '@/entities/user'
 import { ROUTES } from '@/shared/config/routes'
-import { DEMO_TAKEN_EMAIL, register } from '../api/register'
+import { register } from '../api/register'
 import type { RegisterFormValues } from '../model/types'
 import { PasswordStrength } from './PasswordStrength'
 
-const { Text } = Typography
 
 const confirmRules: Rule[] = [
   { required: true, message: 'Подтвердите пароль' },
@@ -27,35 +26,37 @@ export function RegisterForm() {
   const { message } = App.useApp()
   const [submitting, setSubmitting] = useState(false)
   const password = Form.useWatch('password', form) ?? ''
+  const [error, setError] = useState<string | null>(null)
 
-  const handleFinish = async (values: RegisterFormValues) => {
-    setSubmitting(true)
-    const result = await register(values)
-    setSubmitting(false)
+const handleFinish = async (values: RegisterFormValues) => {
+  setSubmitting(true)
+  setError(null)
 
-    if (result.ok) {
-      message.success('Регистрация прошла успешно. Теперь можно войти.')
-      navigate(ROUTES.login)
-    } else {
-      form.setFields([{ name: 'email', errors: ['Этот email уже занят'] }])
-      form.scrollToField('email')
-    }
+  const result = await register(values)
+
+  setSubmitting(false)
+
+  if (result.ok) {
+    message.success('Регистрация прошла успешно. Теперь можно войти.')
+    navigate(ROUTES.login)
+  } else if (result.reason === 'email_taken') {
+    form.setFields([{ name: 'email', errors: ['Этот email уже занят'] }])
+    form.scrollToField('email')
+  } else {
+    setError('Не удалось подключиться к серверу. Попробуйте позже.')
   }
+}
 
   return (
     <>
-      <Alert
-        type="info"
-        showIcon
-        message="Демо-режим"
-        description={
-          <>
-            Адрес <Text code>{DEMO_TAKEN_EMAIL}</Text> считается занятым: так можно увидеть ошибку, которую вернёт
-            сервер.
-          </>
-        }
-        style={{ marginBottom: 16 }}
-      />
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          style={{ marginBottom: 16 }}
+        />
+      )}
 
       <Form<RegisterFormValues>
         form={form}
@@ -63,6 +64,7 @@ export function RegisterForm() {
         layout="vertical"
         size="large"
         autoComplete="off"
+        onValuesChange={() => setError(null)}
         onFinish={handleFinish}
         validateTrigger={['onChange', 'onBlur']}
       >

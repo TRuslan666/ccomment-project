@@ -9,11 +9,10 @@ const { Text } = Typography
 
 interface HistoryTableProps {
   items: HistoryItem[]
-  highlightId: number | null
   renderRowActions?: (item: HistoryItem) => ReactNode
 }
 
-export function HistoryTable({ items, highlightId, renderRowActions }: HistoryTableProps) {
+export function HistoryTable({ items, renderRowActions }: HistoryTableProps) {
   const columns: ColumnsType<HistoryItem> = [
     {
       title: 'Дата',
@@ -68,7 +67,6 @@ export function HistoryTable({ items, highlightId, renderRowActions }: HistoryTa
       rowKey="id"
       pagination={{ pageSize: 5, hideOnSinglePage: true }}
       size="middle"
-      rowClassName={(item) => (item.id === highlightId ? 'row-flash' : '')}
     />
   )
 }

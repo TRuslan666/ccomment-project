@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: ccomment-db
+    environment:
+      POSTGRES_USER: ccomment_user
+      POSTGRES_PASSWORD: change_me
+      POSTGRES_DB: ccomment
+    ports:
+      - "5432:5432"
+    volumes:
+      - ccomment_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: ccomment-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://ccomment_user:change_me@db:5432/ccomment
+      CORS_ORIGINS: '["http://localhost:5173"]'
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: ccomment-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  ccomment_pgdata:

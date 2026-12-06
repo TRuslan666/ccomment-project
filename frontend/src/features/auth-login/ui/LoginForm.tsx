@@ -1,17 +1,18 @@
 import { useState } from 'react'
-import { Alert, App, Button, Form, Input, Typography } from 'antd'
+import { Alert, App, Button, Form, Input } from 'antd'
 import { LockOutlined, UserOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { normalizeEmail, userFormRules } from '@/entities/user'
 import { ROUTES } from '@/shared/config/routes'
 import { FadeIn } from '@/shared/ui/FadeIn'
-import { DEMO_ACCOUNT, login } from '../api/login'
+import { login } from '../api/login'
 import type { LoginFormValues } from '../model/types'
+import { useAuth } from '@/features/auth/model/AuthProvider'
 
-const { Text } = Typography
 
 const ERROR_MESSAGES = {
   invalid_credentials: 'Неверный email или пароль',
+  server_error: 'Не удалось подключиться к серверу. Попробуйте позже',
 } as const
 
 export function LoginForm() {
@@ -20,6 +21,7 @@ export function LoginForm() {
   const { message } = App.useApp()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { setUser } = useAuth()
 
   const handleFinish = async (values: LoginFormValues) => {
     setSubmitting(true)
@@ -28,6 +30,7 @@ export function LoginForm() {
     setSubmitting(false)
 
     if (result.ok) {
+      setUser(result.user)
       message.success(`Добро пожаловать, ${result.user.name}!`)
       navigate(ROUTES.classify)
     } else {
@@ -37,19 +40,6 @@ export function LoginForm() {
 
   return (
     <>
-      <Alert
-        type="info"
-        showIcon
-        message="Демо-режим"
-        description={
-          <>
-            Войти можно с <Text code>{DEMO_ACCOUNT.email}</Text> и паролем <Text code>{DEMO_ACCOUNT.password}</Text>.
-            Любые другие данные считаются неверными.
-          </>
-        }
-        style={{ marginBottom: 16 }}
-      />
-
       {error && (
         <FadeIn>
           <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />

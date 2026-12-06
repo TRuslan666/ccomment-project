@@ -15,11 +15,14 @@ export function HistoryPage() {
         </Space>
       </Title>
       <Paragraph type="secondary">
-        Здесь отображается история запросов. На текущем этапе она хранится в памяти браузера и сбрасывается при
-        перезагрузке страницы. После подключения backend и авторизации здесь будут записи из базы данных.
+          Здесь отображаются результаты классификации ваших комментариев.
+          История сохраняется в базе данных и доступна после повторного входа в аккаунт.
       </Paragraph>
-
-      <HistoryView renderRowActions={(item) => <DeleteHistoryItemButton item={item} />} />
+        <HistoryView
+          renderRowActions={(item, onDeleted) => (
+            <DeleteHistoryItemButton item={item} onDeleted={onDeleted} />
+          )}
+        />
     </div>
   )
 }

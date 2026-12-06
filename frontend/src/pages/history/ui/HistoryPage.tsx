@@ -1,4 +1,4 @@
-import { Space, Typography } from 'antd'
+﻿import { Space, Typography } from 'antd'
 import { HistoryOutlined } from '@ant-design/icons'
 import { DeleteHistoryItemButton } from '@/features/delete-history-item'
 import { HistoryView } from '@/features/view-history'
@@ -14,12 +14,17 @@ export function HistoryPage() {
           История классификаций
         </Space>
       </Title>
+
       <Paragraph type="secondary">
-        Здесь отображается история запросов. На текущем этапе она хранится в памяти браузера и сбрасывается при
-        перезагрузке страницы. После подключения backend и авторизации здесь будут записи из базы данных.
+        Здесь отображаются результаты классификации ваших комментариев.
+        История сохраняется в базе данных и доступна после повторного входа в аккаунт.
       </Paragraph>
 
-      <HistoryView renderRowActions={(item) => <DeleteHistoryItemButton item={item} />} />
+      <HistoryView
+        renderRowActions={(item, onDeleted) => (
+          <DeleteHistoryItemButton item={item} onDeleted={onDeleted} />
+        )}
+      />
     </div>
   )
 }

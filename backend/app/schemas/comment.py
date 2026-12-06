@@ -8,7 +8,6 @@ TEXT_MIN, TEXT_MAX = 5, 1000
 
 
 class CommentCreate(BaseModel):
-    user_id: int
     text: str = Field(min_length=TEXT_MIN, max_length=TEXT_MAX)
 
 

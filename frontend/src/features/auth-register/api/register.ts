@@ -1,15 +1,32 @@
 import type { User } from '@/entities/user'
-import { delay } from '@/shared/lib/delay'
+import { apiRequest, ApiError } from '@/shared/api/client'
 import type { RegisterFormValues } from '../model/types'
 
-const FAKE_LATENCY_MS = 700
+export type RegisterResult =
+  | { ok: true; user: User }
+  | { ok: false; reason: 'email_taken' | 'server_error' }
 
-export const DEMO_TAKEN_EMAIL = 'taken@example.com'
+export async function register({
+  name,
+  email,
+  password,
+}: RegisterFormValues): Promise<RegisterResult> {
+  try {
+    const user = await apiRequest<User>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      }),
+    })
 
-export type RegisterResult = { ok: true; user: User } | { ok: false; reason: 'email_taken' }
+    return { ok: true, user }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      return { ok: false, reason: 'email_taken' }
+    }
 
-export async function register({ name, email }: RegisterFormValues): Promise<RegisterResult> {
-  await delay(FAKE_LATENCY_MS)
-  if (email.trim().toLowerCase() === DEMO_TAKEN_EMAIL) return { ok: false, reason: 'email_taken' }
-  return { ok: true, user: { id: Date.now(), name: name.trim(), email: email.trim() } }
+    return { ok: false, reason: 'server_error' }
+  }
 }
